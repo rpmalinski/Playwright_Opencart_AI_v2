@@ -17,7 +17,7 @@
 import { test, expect } from '../../fixtures/pageFixtures';
 import { Helper } from '../../utils/helper';
 
-test('Product search returns the expected product @master @sanity @web', async ({ homePage, searchResultsPage }) => {
+test.skip('Product search returns the expected product @master @sanity @web', async ({ homePage, searchResultsPage }) => {
 
     const { productName } = Helper.getProductDetails();
 

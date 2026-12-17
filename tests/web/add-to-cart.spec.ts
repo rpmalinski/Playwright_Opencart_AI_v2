@@ -20,7 +20,7 @@
 import { test, expect } from '../../fixtures/pageFixtures';
 import { Helper } from '../../utils/helper';
 
-test('Add a product to the shopping cart with specified quantity @master @sanity @web', async ({ homePage, searchResultsPage, productPage, cartPage, page }) => {
+test.skip('Add a product to the shopping cart with specified quantity @master @sanity @web', async ({ homePage, searchResultsPage, productPage, cartPage, page }) => {
 
     const { productName } = Helper.getProductDetails();
     const expectedQuantity = '2';

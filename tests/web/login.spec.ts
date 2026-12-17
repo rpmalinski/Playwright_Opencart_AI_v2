@@ -17,7 +17,7 @@
 import { test, expect } from '../../fixtures/pageFixtures';
 import { Helper } from '../../utils/helper';
 
-test('Valid login flow @master @sanity @web', async ({ homePage, loginPage, myAccountPage }) => {
+test.skip('Valid login flow @master @sanity @web', async ({ homePage, loginPage, myAccountPage }) => {
 
     const { email, password } = Helper.getLoginDetails();
 

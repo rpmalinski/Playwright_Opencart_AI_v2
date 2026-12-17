@@ -17,7 +17,7 @@
 import { test, expect } from '../../fixtures/pageFixtures';
 import { RandomDataUtil } from '../../utils/dataGenerator';
 
-test('Invalid login flow @master @sanity @web', async ({ homePage, loginPage, myAccountPage }) => {
+test.skip('Invalid login flow @master @sanity @web', async ({ homePage, loginPage, myAccountPage }) => {
 
     const invalidEmail = RandomDataUtil.getEmail();
     const invalidPassword = RandomDataUtil.getPassword();

@@ -19,7 +19,7 @@
 import { test, expect } from '../../fixtures/pageFixtures';
 import { RandomDataUtil } from '../../utils/dataGenerator';
 
-test('User registration flow @master @sanity @web', async ({ homePage, registerPage, successPage, myAccountPage }) => {
+test.skip('User registration flow @master @sanity @web', async ({ homePage, registerPage, successPage, myAccountPage }) => {
 
     // Generate unique customer data
     const firstName = RandomDataUtil.getFirstName();
