@@ -1,11 +1,5 @@
 import { Page, Locator } from '@playwright/test';
-import dotenv from 'dotenv';
-
-dotenv.config();
-
-export type AppVersion = 'v1' | 'v2';
-
-const APP_VERSION: AppVersion = process.env.APP_VERSION?.trim().toLowerCase() === 'v1' ? 'v1' : 'v2';
+import { APP_VERSION, AppVersion } from '../config/appVersion';
 
 export class MyAccountPage {
     private readonly page: Page;
@@ -18,23 +12,20 @@ export class MyAccountPage {
     constructor(page: Page, version: AppVersion = APP_VERSION) {
         this.page = page;
 
+        // Version-specific locators (add a key per AppVersion when a new version lands)
+        const myAccountDropdown: Record<AppVersion, Locator> = {
+            v1: page.getByRole('link', { name: ' My Account' }),
+            v2: page.getByRole('button', { name: 'My Account' }),
+        };
+        const logoutLink: Record<AppVersion, Locator> = {
+            v1: page.locator('#top-links').getByRole('link', { name: 'Logout' }),
+            v2: page.locator('#top').getByRole('link', { name: 'Logout' }),
+        };
+
         // Initialize locators
         this.myAccountHeading = page.locator('#content').getByRole('heading', { name: 'My Account' });
-
-        // // V1:
-        // this.myAccountDropdown = page.getByRole('link', { name: ' My Account' });
-        // this.logoutLink = page.locator('#top-links').getByRole('link', { name: 'Logout' });
-        // // V2:
-        // this.myAccountDropdown = page.getByRole('button', { name: 'My Account' });
-        // this.logoutLink = page.locator('#top').getByRole('link', { name: 'Logout' });
-
-        this.myAccountDropdown = version === 'v1'
-            ? page.getByRole('link', { name: ' My Account' })
-            : page.getByRole('button', { name: 'My Account' });
-
-        this.logoutLink = version === 'v1'
-            ? page.locator('#top-links').getByRole('link', { name: 'Logout' })
-            : page.locator('#top').getByRole('link', { name: 'Logout' });
+        this.myAccountDropdown = myAccountDropdown[version];
+        this.logoutLink = logoutLink[version];
     }
 
     /**

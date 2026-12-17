@@ -1,11 +1,5 @@
 import { Page, Locator } from '@playwright/test';
-import dotenv from 'dotenv';
-
-dotenv.config();
-
-export type AppVersion = 'v1' | 'v2';
-
-const APP_VERSION: AppVersion = process.env.APP_VERSION?.trim().toLowerCase() === 'v1' ? 'v1' : 'v2';
+import { APP_VERSION, AppVersion } from '../config/appVersion';
 
 export class HomePage {
     private readonly page: Page;
@@ -22,18 +16,18 @@ export class HomePage {
     constructor(page: Page, version: AppVersion = APP_VERSION) {
         this.page = page;
 
+        // Version-specific locators (add a key per AppVersion when a new version lands)
+        const searchButton: Record<AppVersion, Locator> = {
+            v1: page.locator('#search').getByRole('button'),
+            v2: page.locator('button.btn.btn-light.btn-lg'),
+        };
+
         // Initialize locators
         this.myAccountDropdown = page.locator('.dropdown-toggle').nth(1);
         this.registerLink = page.getByRole('link', { name: 'Register' });
         this.loginLink = page.getByRole('link', { name: 'Login' });
         this.searchBox = page.getByPlaceholder('Search');
-        // v1
-        // this.searchButton = page.locator('#search').getByRole('button');
-        // v2
-        // this.searchButton = page.locator('button.btn.btn-light.btn-lg');
-        this.searchButton = version === 'v1'
-            ? page.locator('#search').getByRole('button')
-            : page.locator('button.btn.btn-light.btn-lg');
+        this.searchButton = searchButton[version];
         this.cartButton = page.locator('button.btn-lg.btn-dark');
         this.shoppingCartLink = page.getByRole('link', { name: 'Shopping Cart' });
     }

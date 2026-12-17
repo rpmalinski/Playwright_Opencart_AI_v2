@@ -1,11 +1,5 @@
 import { Page, Locator } from '@playwright/test';
-import dotenv from 'dotenv';
-
-dotenv.config();
-
-export type AppVersion = 'v1' | 'v2';
-
-const APP_VERSION: AppVersion = process.env.APP_VERSION?.trim().toLowerCase() === 'v1' ? 'v1' : 'v2';
+import { APP_VERSION, AppVersion } from '../config/appVersion';
 
 export class SearchResultsPage {
     private readonly page: Page;
@@ -17,14 +11,14 @@ export class SearchResultsPage {
     constructor(page: Page, version: AppVersion = APP_VERSION) {
         this.page = page;
 
+        // Version-specific locators (add a key per AppVersion when a new version lands)
+        const productLinks: Record<AppVersion, Locator> = {
+            v1: page.locator('.product-thumb h4 a'),
+            v2: page.locator('.product-thumb .description h4 a'),
+        };
+
         // Initialize locators
-        // v1
-        // this.productLinks = page.locator('.product-thumb h4 a');
-        // v2
-        // this.productLinks = page.locator('.product-thumb .description h4 a');
-        this.productLinks = version === 'v1'
-            ? page.locator('.product-thumb h4 a')
-            : page.locator('.product-thumb .description h4 a');
+        this.productLinks = productLinks[version];
         this.pageHeading = page.getByRole('heading', { level: 1 });
     }
 

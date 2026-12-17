@@ -1,5 +1,11 @@
 import { defineConfig, devices } from "@playwright/test";
-export default defineConfig({
+import { APP_VERSION, AppVersion } from "./config/appVersion";
+
+// Custom test option so a spec can override the version with test.use({ appVersion: 'v2' }).
+// Defaults to APP_VERSION, so CI (which passes APP_VERSION as a secret) keeps working unchanged.
+type AppVersionOptions = { appVersion: AppVersion };
+
+export default defineConfig<AppVersionOptions>({
 timeout: 30 * 1000, //30000 ms(30 secs)
 testDir: "./tests",
 fullyParallel: true,
@@ -16,6 +22,7 @@ reporter: [
   ["allure-playwright", { outputFolder: "allure-results" }], // Allure Report
 ],
 use: {
+  appVersion: APP_VERSION,
   trace: "on-first-retry",
   screenshot: "only-on-failure",
   video: "retain-on-failure",

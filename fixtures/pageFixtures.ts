@@ -11,6 +11,7 @@ import { CartPage } from '../pages/CartPage';
 import { AdminLoginPage } from '../pages/AdminLoginPage';
 import { AdminDashboardPage } from '../pages/AdminDashboardPage';
 import { AdminCustomerPage } from '../pages/AdminCustomerPage';
+import { AppVersion, APP_VERSION } from '../config/appVersion';
 import dotenv from 'dotenv';
 
 dotenv.config();
@@ -18,6 +19,7 @@ dotenv.config();
 const APP_URL = String(process.env.WEB_APP_URL);
 
 type PageFixtures = {
+    appVersion: AppVersion;
     homePage: HomePage;
     registerPage: RegisterPage;
     successPage: SuccessPage;
@@ -33,9 +35,12 @@ type PageFixtures = {
 };
 
 export const test = base.extend<PageFixtures>({
-    homePage: async ({ page }, use) => {
+    // Registered as an option so it can be set in playwright.config.ts `use`
+    // and overridden per spec with test.use({ appVersion: 'v2' }).
+    appVersion: [APP_VERSION, { option: true }],
+    homePage: async ({ page, appVersion }, use) => {
         await page.goto(APP_URL);
-        await use(new HomePage(page));
+        await use(new HomePage(page, appVersion));
     },
     registerPage: async ({ page }, use) => {
         await use(new RegisterPage(page));
@@ -46,20 +51,20 @@ export const test = base.extend<PageFixtures>({
     loginPage: async ({ page }, use) => {
         await use(new LoginPage(page));
     },
-    myAccountPage: async ({ page }, use) => {
-        await use(new MyAccountPage(page));
+    myAccountPage: async ({ page, appVersion }, use) => {
+        await use(new MyAccountPage(page, appVersion));
     },
     logoutPage: async ({ page }, use) => {
         await use(new LogoutPage(page));
     },
-    searchResultsPage: async ({ page }, use) => {
-        await use(new SearchResultsPage(page));
+    searchResultsPage: async ({ page, appVersion }, use) => {
+        await use(new SearchResultsPage(page, appVersion));
     },
-    productPage: async ({ page }, use) => {
-        await use(new ProductPage(page));
+    productPage: async ({ page, appVersion }, use) => {
+        await use(new ProductPage(page, appVersion));
     },
-    cartPage: async ({ page }, use) => {
-        await use(new CartPage(page));
+    cartPage: async ({ page, appVersion }, use) => {
+        await use(new CartPage(page, appVersion));
     },
     adminLoginPage: async ({ page }, use) => {
         await use(new AdminLoginPage(page));

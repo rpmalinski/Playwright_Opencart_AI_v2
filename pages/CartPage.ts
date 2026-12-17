@@ -1,11 +1,5 @@
 import { Page, Locator } from '@playwright/test';
-import dotenv from 'dotenv';
-
-dotenv.config();
-
-export type AppVersion = 'v1' | 'v2';
-
-const APP_VERSION: AppVersion = process.env.APP_VERSION?.trim().toLowerCase() === 'v1' ? 'v1' : 'v2';
+import { APP_VERSION, AppVersion } from '../config/appVersion';
 
 export class CartPage {
     private readonly page: Page;
@@ -20,26 +14,26 @@ export class CartPage {
     constructor(page: Page, version: AppVersion = APP_VERSION) {
         this.page = page;
 
+        // Version-specific locators (add a key per AppVersion when a new version lands)
+        const productNameCell: Record<AppVersion, Locator> = {
+            v1: page.locator('table.table-bordered td.text-left a'),
+            v2: page.locator('table.table-bordered td.text-start a'),
+        };
+        const unitPriceCell: Record<AppVersion, Locator> = {
+            v1: page.getByRole('cell', { name: '$' }).first(),
+            v2: page.locator('table.table-bordered').nth(1).locator('tbody tr td.text-end').first(),
+        };
+        const totalCell: Record<AppVersion, Locator> = {
+            v1: page.getByRole('cell', { name: '$' }).nth(1),
+            v2: page.locator('table.table-bordered').nth(1).locator('tfoot tr:last-child td.text-end').last(),
+        };
+
         // Initialize locators
         this.cartHeading = page.getByRole('heading', { name: 'Shopping Cart' });
-        // v1
-        // this.productNameCell = page.locator('table.table-bordered td.text-left a');
-        // v2
-        // this.productNameCell = page.locator('table.table-bordered td.text-start a');
-        this.productNameCell = version === 'v1'
-            ? page.locator('table.table-bordered td.text-left a')
-            : page.locator('table.table-bordered td.text-start a');
+        this.productNameCell = productNameCell[version];
         this.quantityInput = page.locator('table.table-bordered input[name*="quantity"]');
-        // this.unitPriceCell = page.getByRole('cell', { name: '$' }).first();
-        // this.unitPriceCell = page.locator('table.table-bordered').nth(1).locator('tbody tr td.text-end').first();
-        this.unitPriceCell = version === 'v1'
-            ? page.getByRole('cell', { name: '$' }).first()
-            : page.locator('table.table-bordered').nth(1).locator('tbody tr td.text-end').first();
-        // this.totalCell = page.getByRole('cell', { name: '$' }).nth(1);
-        // this.totalCell = page.locator('table.table-bordered').nth(1).locator('tfoot tr:last-child td.text-end').last();
-        this.totalCell = version === 'v1'
-            ? page.getByRole('cell', { name: '$' }).nth(1)
-            : page.locator('table.table-bordered').nth(1).locator('tfoot tr:last-child td.text-end').last();
+        this.unitPriceCell = unitPriceCell[version];
+        this.totalCell = totalCell[version];
     }
 
     /**

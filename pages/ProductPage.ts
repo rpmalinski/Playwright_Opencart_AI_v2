@@ -1,11 +1,5 @@
 import { Page, Locator } from '@playwright/test';
-import dotenv from 'dotenv';
-
-dotenv.config();
-
-export type AppVersion = 'v1' | 'v2';
-
-const APP_VERSION: AppVersion = process.env.APP_VERSION?.trim().toLowerCase() === 'v1' ? 'v1' : 'v2';
+import { APP_VERSION, AppVersion } from '../config/appVersion';
 
 export class ProductPage {
     private readonly page: Page;
@@ -19,15 +13,15 @@ export class ProductPage {
     constructor(page: Page, version: AppVersion = APP_VERSION) {
         this.page = page;
 
+        // Version-specific locators (add a key per AppVersion when a new version lands)
+        const addToCartButton: Record<AppVersion, Locator> = {
+            v1: page.getByRole('button', { name: 'Add to Cart' }),
+            v2: page.locator('#button-cart'),
+        };
+
         // Initialize locators
         this.productHeading = page.getByRole('heading', { level: 1 });
-        // v1
-        // this.addToCartButton = page.getByRole('button', { name: 'Add to Cart' })
-        // v2
-        //this.addToCartButton = page.locator('#button-cart');
-        this.addToCartButton = version === 'v1'
-            ? page.getByRole('button', { name: 'Add to Cart' })
-            : page.locator('#button-cart');
+        this.addToCartButton = addToCartButton[version];
         this.quantityInput = page.locator('#input-quantity');
         this.successAlert = page.locator('.alert.alert-success');
     }
